@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>最終電車 ｜ ホラーノベル</title>
+<meta name="description" content="気づくと、車両には誰もいなかった。窓の外は、ただ暗い。そして電車は——次の駅に、止まらない。選択で運命が分岐するホラーノベル。5つのエンディング。">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+
+<!-- OGP / SNSシェア用カード -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="最終電車 ｜ ホラーノベル">
+<meta property="og:description" content="気づくと、車両には誰もいなかった。電車は次の駅に、止まらない。選択で運命が分岐する短編ホラーノベル。5つのエンディングを探せ。">
+<meta property="og:image" content="og-image.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="最終電車 ｜ ホラーノベル">
+<meta name="twitter:description" content="気づくと、車両には誰もいなかった。電車は次の駅に、止まらない。選択で分岐する短編ホラーノベル。">
+<meta name="twitter:image" content="og-image.png">
+
+<!-- iOS ホーム画面追加対応 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="最終電車">
+
+<!-- ファビコン（暗い車窓のアイコン・外部ファイル不要） -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2305070d'/%3E%3Crect x='16' y='12' width='32' height='40' rx='6' fill='%230d1320' stroke='%232a3142'/%3E%3Crect x='21' y='18' width='22' height='14' rx='2' fill='%23131a2a'/%3E%3Ccircle cx='24' cy='44' r='2.4' fill='%23c33848'/%3E%3Ccircle cx='40' cy='44' r='2.4' fill='%23c33848'/%3E%3C/svg%3E">
+
+<style>
+  :root{
+    --bg:#05070d;
+    --panel:rgba(10,14,22,.82);
+    --ink:#d7dce6;
+    --ink-dim:#7f8798;
+    --accent:#8a1f2b;
+    --accent-bright:#c33848;
+    --choice:#10151f;
+    --choice-hover:#1b2433;
+    --line:#2a3142;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    display:flex;align-items:center;justify-content:center;
+    min-height:100dvh;overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ちらつく古い蛍光灯の演出 */
+  #stage{
+    position:relative;width:min(820px,100vw);height:min(640px,100dvh);
+    display:flex;flex-direction:column;justify-content:flex-end;
+    background:radial-gradient(120% 90% at 50% -10%, #11141d 0%, #05070d 60%, #020306 100%);
+    overflow:hidden;
+  }
+  #scene-art{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:120px;opacity:.10;filter:grayscale(.4);
+    transition:opacity 1.2s ease, transform 1.2s ease;pointer-events:none;user-select:none;
+  }
+  .flicker{animation:flick 6s infinite}
+  @keyframes flick{
+    0%,97%,100%{opacity:1}
+    97.5%{opacity:.25}98%{opacity:.9}98.5%{opacity:.15}99%{opacity:.85}
+  }
+  #vignette{position:absolute;inset:0;box-shadow:inset 0 0 180px 40px #000;pointer-events:none}
+  #grain{position:absolute;inset:0;opacity:.05;pointer-events:none;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* HUD */
+  #hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+    align-items:center;padding:12px 16px;font-size:12px;color:var(--ink-dim);letter-spacing:.12em;z-index:5}
+  #san-wrap{display:flex;align-items:center;gap:8px}
+  #san-bar{width:120px;height:6px;background:#1a1e28;border:1px solid var(--line);position:relative}
+  #san-fill{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#3a6ea5,#7fae6e);transition:width .6s ease, background .6s ease}
+  #hud-right{display:flex;gap:14px}
+  #hud-right span{cursor:pointer;transition:color .2s}
+  #hud-right span:hover{color:var(--accent-bright)}
+
+  /* テキスト窓 */
+  #box{position:relative;z-index:4;margin:0 18px 18px;background:var(--panel);
+    border:1px solid var(--line);border-radius:4px;backdrop-filter:blur(2px);
+    padding:22px 24px 18px;min-height:190px;display:flex;flex-direction:column}
+  #speaker{font-size:13px;color:var(--accent-bright);letter-spacing:.18em;margin-bottom:8px;min-height:18px}
+  #text{font-size:18px;line-height:2;flex:1;white-space:pre-wrap}
+  #text .cursor{display:inline-block;width:.5em;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #choices{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .choice{background:var(--choice);border:1px solid var(--line);color:var(--ink);
+    text-align:left;padding:11px 16px;font-family:inherit;font-size:15.5px;cursor:pointer;
+    border-radius:3px;transition:all .18s;position:relative;letter-spacing:.02em}
+  .choice:hover{background:var(--choice-hover);border-color:var(--accent);transform:translateX(4px)}
+  .choice::before{content:"▸";color:var(--accent);margin-right:10px;opacity:.6}
+  #next-hint{align-self:flex-end;color:var(--ink-dim);font-size:13px;margin-top:10px;
+    animation:bob 1.4s infinite;cursor:pointer}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+
+  /* タイトル & エンディング画面 */
+  .overlay{position:absolute;inset:0;z-index:10;background:radial-gradient(circle at 50% 40%, #0a0d15, #020306);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;padding:40px}
+  .overlay h1{font-size:46px;letter-spacing:.3em;font-weight:400;text-shadow:0 0 24px #000;
+    border-bottom:1px solid var(--line);padding-bottom:14px}
+  .overlay .sub{color:var(--ink-dim);font-size:14px;letter-spacing:.25em;line-height:2.2}
+  .overlay .end-label{color:var(--accent-bright);font-size:13px;letter-spacing:.35em}
+  .overlay .end-title{font-size:30px;letter-spacing:.18em;line-height:1.6;max-width:560px}
+  .overlay p.flavor{color:var(--ink-dim);font-size:15px;line-height:2;max-width:520px}
+  .btn{background:transparent;border:1px solid var(--accent);color:var(--ink);font-family:inherit;
+    padding:12px 34px;font-size:15px;letter-spacing:.2em;cursor:pointer;border-radius:2px;transition:all .25s}
+  .btn:hover{background:var(--accent);color:#fff;box-shadow:0 0 20px rgba(195,56,72,.4)}
+  .hidden{display:none!important}
+  .fade-in{animation:fadein 1.4s ease both}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  #collected{color:var(--ink-dim);font-size:12px;letter-spacing:.15em;margin-top:6px}
+  /* エンディング・ギャラリー */
+  .gallery{display:flex;flex-direction:column;gap:6px;margin-top:4px;width:min(420px,86vw)}
+  .gallery .g-head{font-size:12px;letter-spacing:.2em;color:var(--ink-dim);margin-bottom:4px;text-align:center}
+  .g-row{display:flex;align-items:center;gap:10px;padding:7px 12px;border:1px solid var(--line);
+    border-radius:3px;background:rgba(16,21,31,.5);font-size:13px}
+  .g-row .g-no{color:var(--ink-dim);font-size:11px;min-width:34px;letter-spacing:.1em}
+  .g-row .g-name{flex:1}
+  .g-row.got{border-color:var(--accent)}
+  .g-row.got .g-mark{color:var(--accent-bright)}
+  .g-row.got .g-name{color:var(--ink)}
+  .g-row.locked .g-name{color:#454c5c;font-style:italic}
+  .g-row.locked .g-mark{color:#3a3f4d}
+  .g-complete{color:var(--accent-bright);font-size:14px;letter-spacing:.25em;text-align:center;
+    margin-top:8px;text-shadow:0 0 16px rgba(195,56,72,.5);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .mute-flash{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}75%{transform:translate(3px,-2px)}}
+
+  /* タップ時の青いハイライトを消す & 文字選択を抑制 */
+  .choice,.btn,#hud-right span,#next-hint{-webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;touch-action:manipulation}
+
+  /* ===== スマホ最適化 ===== */
+  @media (max-width:680px){
+    /* 画面いっぱいに表示（セーフエリア考慮） */
+    #stage{width:100vw;height:100dvh;
+      padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    #scene-art{font-size:88px}
+    #box{margin:0 10px 10px;padding:18px 16px 14px;min-height:42dvh}
+    #text{font-size:16.5px;line-height:1.9}
+    #speaker{font-size:12px}
+    .choice{font-size:15px;padding:12px 14px}
+    #san-bar{width:88px}
+    /* タイトル・エンディング画面 */
+    .overlay{gap:16px;padding:28px 22px}
+    .overlay h1{font-size:34px;letter-spacing:.22em}
+    .overlay .sub{font-size:13px;line-height:2}
+    .overlay .end-title{font-size:23px}
+    .overlay p.flavor{font-size:14px;line-height:1.9}
+    .btn{padding:13px 30px}
+    .gallery{width:100%}
+  }
+  /* 横向き低い画面でタイトルが詰まらないように */
+  @media (max-height:520px){
+    .overlay{gap:12px;padding:18px}
+    .overlay h1{font-size:28px;padding-bottom:8px}
+    #box{min-height:0}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scene-art" class="flicker">🚆</div>
+  <div id="grain"></div>
+  <div id="vignette"></div>
+
+  <div id="hud" class="hidden">
+    <div id="san-wrap">
+      <span>正気</span>
+      <div id="san-bar"><div id="san-fill"></div></div>
+    </div>
+    <div id="hud-right">
+      <span id="btn-restart">最初から</span>
+    </div>
+  </div>
+
+  <div id="box" class="hidden">
+    <div id="speaker"></div>
+    <div id="text"></div>
+    <div id="choices"></div>
+    <div id="next-hint" class="hidden">▼ つづき</div>
+  </div>
+
+  <!-- タイトル -->
+  <div id="title" class="overlay">
+    <div class="end-label">HORROR NOVEL</div>
+    <h1>最 終 電 車</h1>
+    <div class="sub">気づくと、車両には誰もいなかった。<br>窓の外は、ただ暗い。<br>そして電車は——次の駅に、止まらない。</div>
+    <button class="btn" id="btn-start">乗 車 す る</button>
+    <button class="btn hidden" id="btn-continue" style="border-color:var(--line)">つづきから</button>
+    <div id="collected" class="gallery"></div>
+  </div>
+
+  <!-- エンディング -->
+  <div id="ending" class="overlay hidden">
+    <div class="end-label" id="end-label">END</div>
+    <div class="end-title" id="end-title"></div>
+    <p class="flavor" id="end-flavor"></p>
+    <button class="btn" id="btn-again">もう一度乗る</button>
+    <div id="collected2" class="gallery"></div>
+  </div>
+</div>
+
+<script>
+/* ========= ストーリーデータ =========
+   各ノード: text(配列=複数ページ), speaker, art(絵文字), san(増減),
+   choices[{t:選択肢, to:行き先}], next(選択肢なしの自動遷移),
+   end{label,title,flavor} でエンディング。 */
+const STORY = {
+  start:{
+    art:"🚆", speaker:"",
+    text:[
+      "ガタン、と車体が揺れて目が覚めた。\n\nいつの間に眠っていたのだろう。終電だったはずだ。",
+      "顔を上げる。\n\n——誰もいない。\n\nさっきまで向かいに座っていたサラリーマンも、隅でうたた寝していた学生も。車両には、自分ひとりだけ。",
+      "蛍光灯がじりじりと鳴っている。窓の外は墨を流したような闇で、線路沿いにあるはずの街明かりが、ひとつも見えない。"
+    ],
+    choices:[
+      {t:"窓の外をよく見てみる", to:"window"},
+      {t:"隣の車両へ移動する", to:"door"},
+      {t:"スマホを取り出す", to:"phone"}
+    ]
+  },
+
+  window:{
+    art:"🌑", san:-5, speaker:"",
+    text:[
+      "額を窓ガラスに近づける。冷たい。外は本当に何も見えない。トンネルにしては——空気が、ない。",
+      "ふと、暗い窓に映る車内が見えた。自分の背後、すこし離れた席に、誰かが座っている。\n\n……さっきまで、いなかったはずだ。"
+    ],
+    choices:[
+      {t:"振り返って確かめる", to:"turnback"},
+      {t:"見なかったことにして前を向く", to:"ignore"}
+    ]
+  },
+
+  turnback:{
+    art:"👤", san:-15, speaker:"",
+    text:[
+      "意を決して振り返る。\n\n誰もいない。空っぽの座席が、規則正しく並んでいるだけ。",
+      "ほっと息をついて、もう一度窓を見る。\n\n——映り込んだ「それ」は、まだ、座ったままだった。こちらを、じっと見ている。"
+    ],
+    next:"announce"
+  },
+
+  ignore:{
+    art:"🚆", san:-5, speaker:"",
+    text:[
+      "見てはいけない。本能がそう告げる。前を向き、膝の上で手を握る。\n\n背後で、衣擦れのような音がした。近づいてくる。",
+      "音が、すぐ後ろで止まった。耳元に、湿った吐息。"
+    ],
+    choices:[
+      {t:"目を閉じて、いないと念じる", to:"endVanish"},
+      {t:"立ち上がって走り出す", to:"door"}
+    ]
+  },
+
+  door:{
+    art:"🚪", speaker:"",
+    text:[
+      "連結部のドアへ向かう。重い手応えでドアが開くと、轟音と冷たい風が吹き込んだ。線路を打つ車輪の音だけが、やけに大きい。",
+      "隣の車両も——無人。その向こうの車両も。どこまでも続く、空っぽの電車。\n\n運転席は、いちばん前のはずだ。"
+    ],
+    choices:[
+      {t:"運転席を目指して進み続ける", to:"cockpit"},
+      {t:"非常通報ボタンを押す", to:"alarm"},
+      {t:"連結部から線路に飛び降りる", to:"jump"}
+    ]
+  },
+
+  phone:{
+    art:"📱", speaker:"",
+    text:[
+      "ポケットからスマホを出す。画面の時刻は「00:00」。圏外。だが——通話履歴に、知らない番号からの着信が一件。たった今のものだ。",
+      "折り返してみる。コール音もなく、すぐに繋がった。雑音の向こうで、誰かが囁いている。"
+    ],
+    speakerLine:"？？？",
+    choices:[
+      {t:"「もしもし」と話しかける", to:"voice"},
+      {t:"無言で耳をすます", to:"listen"}
+    ]
+  },
+
+  voice:{
+    art:"📱", san:-10, speaker:"？？？",
+    text:[
+      "「……もしもし。あの、これ、どちらに——」\n\n囁きが、ぴたりと止んだ。",
+      "そして、はっきりとした声が返ってきた。それは、自分自身の声だった。\n\n『——降りちゃ、だめだよ』"
+    ],
+    choices:[
+      {t:"理由を問いただす", to:"listen"},
+      {t:"電話を切って運転席へ急ぐ", to:"cockpit"}
+    ]
+  },
+
+  listen:{
+    art:"🔊", san:-8, speaker:"？？？",
+    text:[
+      "耳をすます。囁きは、駅名を読み上げていた。聞いたことのない駅名ばかり。「終」「冥」「還らず」——",
+      "やがて声は言った。\n\n『つぎは、終点。お忘れ物の、ないように』\n\n車内アナウンスが、それに重なって響いた。"
+    ],
+    next:"announce"
+  },
+
+  announce:{
+    art:"📢", san:-5, speaker:"車内アナウンス",
+    text:[
+      "『——まもなく、終点です。お降りの際は、足元にご注意ください』\n\n聞き慣れた、無機質な女性の声。だが、最後にひとこと、付け加えられた。",
+      "『お降りに、なりますか?』\n\nまるで、こちらの返事を待っているかのように。電車が、ゆっくりと減速していく。",
+      "やがて電車は、ホームに滑り込んだ。標識には何も書かれていない、白い闇に沈んだ駅。ドアが、音もなく開く。"
+    ],
+    choices:[
+      {t:"ホームに降りる", to:"endPlatform"},
+      {t:"降りずに、車内に留まる", to:"stay"},
+      {t:"運転席へ走る", to:"cockpit"}
+    ]
+  },
+
+  cockpit:{
+    art:"🚇", san:-10, speaker:"",
+    text:[
+      "車両をいくつも駆け抜け、ついに先頭にたどり着く。運転席のドアは、半分開いていた。",
+      "中を覗き込む。運転士の制服が、座席にきちんと掛けられている。中身は、ない。\n\nレバーは「前進」に倒れたまま。誰も操っていないのに、電車は走り続けている。",
+      "計器のひとつに、手書きの紙が貼ってあった。\n\n『この電車に終点はない。降りるか、運転を引き継ぐか。それしか、出口はない』"
+    ],
+    choices:[
+      {t:"レバーを握り、運転を引き継ぐ", to:"endDriver"},
+      {t:"非常ブレーキを引く", to:"alarm"},
+      {t:"やはりホームに降りる", to:"endPlatform"}
+    ]
+  },
+
+  alarm:{
+    art:"🚨", san:-12, speaker:"",
+    text:[
+      "赤いレバーを思い切り引く。けたたましいベル。火花を散らし、車輪が線路を削りながら、電車が急停止した。",
+      "静寂。ベルの残響が耳に痛い。\n\nそして——窓の外、すべての闇の中から、無数の手が、ガラスを撫で始めた。コツ、コツ、コツ、と。",
+      "停まってはいけなかったのだ。動いている間だけ、「それら」は外にいられた。ガラスに、ひびが走る。"
+    ],
+    choices:[
+      {t:"再び電車を動かそうとする", to:"cockpit"},
+      {t:"目を閉じて、朝を待つ", to:"endVanish"}
+    ]
+  },
+
+  jump:{
+    art:"🌌", san:-10, speaker:"",
+    text:[
+      "連結部の手すりを越え、流れる暗闇へ身を投げた。落下の感覚は、なかった。",
+      "気づくと、線路の上に立っている。背後で、電車は何事もなかったように走り去っていく。テールランプが、闇に溶けて消えた。",
+      "あたりは一面の闇。だが遠く——ほんのかすかに、線路の先に、ひとつだけ灯りが見える。"
+    ],
+    choices:[
+      {t:"灯りを目指して歩く", to:"endLight"},
+      {t:"その場にうずくまって動かない", to:"endVanish"}
+    ]
+  },
+
+  stay:{
+    art:"💺", san:5, speaker:"",
+    text:[
+      "降りない。ここに留まる。開いたドアの外、白い闇は、こちらを誘うようにゆらめいている。",
+      "じっと座席に座り、目を逸らし続ける。やがてアナウンスが、小さくため息をついた——気がした。\n\n『……またのご乗車を』\n\nドアが閉まり、電車が、再び動き出す。"
+    ],
+    next:"loopCheck"
+  },
+
+  loopCheck:{
+    art:"🚆", speaker:"",
+    text:[
+      "電車は走る。窓の外はあいかわらずの闇。だが、不思議と、もう怖くはなかった。",
+      "向かいの席に、いつの間にか人が座っていた。疲れた顔のサラリーマン。隅では学生がうたた寝している。\n\n——いつもの、終電の風景。",
+      "ガタン、と車体が揺れる。まどろみが、まぶたを撫でる。\n\nいつの間に、眠っていたのだろう。"
+    ],
+    choices:[
+      {t:"顔を上げて、車内を見回す", to:"endLoop"}
+    ]
+  },
+
+  /* ===== エンディング ===== */
+  endPlatform:{end:{label:"ENDING 1 / 5", title:"白い駅", flavor:"あなたはホームに降り立った。ふり返ると、電車も、線路も、闇さえも消えていた。残ったのは、果てしなく白い空間。改札はどこにもない。それでも、歩き出すしかなかった。──どこへ向かっているのかは、もう、思い出せない。"}},
+  endDriver:{end:{label:"ENDING 2 / 5", title:"次の運転士", flavor:"あなたはレバーを握った。瞬間、制服が体に馴染むように溶けていく。車内アナウンスが、あなたの声で響き始める。『つぎは、終点』。いつか誰かが乗り込んでくるまで、あなたはこの電車を走らせ続ける。代わりの誰かが、レバーを握るその日まで。"}},
+  endLight:{end:{label:"ENDING 3 / 5", title:"灯りの先", flavor:"あなたは歩き続けた。灯りはやがて、見慣れた自宅の玄関灯になった。鍵を開け、布団に倒れ込む。翌朝、目を覚ますと、すべては夢のようだった。──ただ、定期券に刻まれた下車駅が、誰も知らない駅名に書き換わっていたことを除いては。"}},
+  endLoop:{end:{label:"ENDING 4 / 5", title:"いつもの終電", flavor:"顔を上げる。乗客たちがいる。窓の外には、街の灯り。あなたは席を立ち、いつもの駅で降りた。何も、なかった。──ただ、その日から、終電に乗るたびに、向かいの暗い窓に映る自分が、ほんの一瞬、こちらに笑いかけるようになった。それだけ。"}},
+  endVanish:{end:{label:"BAD END", title:"乗客名簿より抹消", flavor:"あなたは目を閉じ、いないと念じた。気配が、すぐ隣に座った。冷たい手が、そっとあなたの手を握る。『さがして、くれて、ありがとう』。──翌朝の新聞に、終電車内で乗客が一人、忽然と姿を消した、という小さな記事が載った。座席には、まだ温もりが残っていたという。"}},
+};
+
+/* 全エンディング一覧（到達判定は title で行う） */
+const ENDING_LIST=[
+  {no:"01",  title:"白い駅"},
+  {no:"02",  title:"次の運転士"},
+  {no:"03",  title:"灯りの先"},
+  {no:"04",  title:"いつもの終電"},
+  {no:"BAD", title:"乗客名簿より抹消"},
+];
+
+/* ========= エンジン ========= */
+const $=s=>document.querySelector(s);
+const stage=$("#stage"), artEl=$("#scene-art"), speakerEl=$("#speaker"),
+      textEl=$("#text"), choicesEl=$("#choices"), hintEl=$("#next-hint"),
+      sanFill=$("#san-fill"), box=$("#box"), hud=$("#hud");
+const titleScr=$("#title"), endScr=$("#ending");
+const SAVE_KEY="lasttrain_save_v1", SEEN_KEY="lasttrain_seen_v1";
+
+/* サンドボックス化されたiframe等ではlocalStorageが例外を投げるため、
+   安全に読み書きできるラッパー（失敗時はメモリ上に退避）を使う */
+const mem={};
+const store={
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k]??null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){ delete mem[k]; } }
+};
+
+let state={node:"start", page:0, san:100};
+let typing=false, typeTimer=null, fullText="", visited=new Set();
+let seenEndings=new Set(JSON.parse(store.get(SEEN_KEY)||"[]"));
+
+/* --- WebAudio: 低い環境音とノイズ --- */
+let actx=null;
+function bootAudio(){
+  if(actx) return;
+  try{
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type="sine"; o.frequency.value=42; g.gain.value=0.0;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.linearRampToValueAtTime(0.04, actx.currentTime+3);
+    window.__hum=g;
+  }catch(e){}
+}
+function blip(freq=180,dur=.05,vol=.05){
+  if(!actx) return;
+  try{
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type="square"; o.frequency.value=freq; g.gain.value=vol;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur);
+    o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+function sting(){ // SAN減少の不協和音
+  if(!actx) return;
+  [98,104].forEach(f=>{
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type="sawtooth"; o.frequency.value=f; g.gain.value=.06;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+.8);
+    o.stop(actx.currentTime+.8);
+  });
+}
+
+/* --- エンディング・ギャラリー描画 --- */
+function renderGallery(el){
+  const total=ENDING_LIST.length, got=ENDING_LIST.filter(e=>seenEndings.has(e.title)).length;
+  let html=`<div class="g-head">エンディング ${got} / ${total}</div>`;
+  for(const e of ENDING_LIST){
+    const has=seenEndings.has(e.title);
+    html+=`<div class="g-row ${has?'got':'locked'}">`+
+          `<span class="g-mark">${has?'✦':'✧'}</span>`+
+          `<span class="g-no">${e.no}</span>`+
+          `<span class="g-name">${has?e.title:'？？？'}</span></div>`;
+  }
+  if(got===total) html+=`<div class="g-complete">― 全エンディング制覇 ―</div>`;
+  el.innerHTML=html;
+}
+
+/* --- セーブ --- */
+function save(){ store.set(SAVE_KEY, JSON.stringify(state)); }
+function load(){ const s=store.get(SAVE_KEY); return s?JSON.parse(s):null; }
+
+/* --- 描画 --- */
+function setSan(v){
+  state.san=Math.max(0,Math.min(100,v));
+  sanFill.style.width=state.san+"%";
+  // 正気が下がるほど赤く
+  if(state.san>60) sanFill.style.background="linear-gradient(90deg,#3a6ea5,#7fae6e)";
+  else if(state.san>30) sanFill.style.background="linear-gradient(90deg,#a5862e,#c39a3a)";
+  else sanFill.style.background="linear-gradient(90deg,#7a1f2b,#c33848)";
+  // 低SANで画面がにじむ
+  stage.style.filter = state.san<35 ? `saturate(.7) contrast(1.1) hue-rotate(-8deg)` : "none";
+}
+
+function typeText(str){
+  typing=true; fullText=str; textEl.textContent=""; hintEl.classList.add("hidden");
+  let i=0;
+  clearInterval(typeTimer);
+  typeTimer=setInterval(()=>{
+    if(i>=str.length){ clearInterval(typeTimer); typing=false; showNextHint(); return; }
+    const ch=str[i++];
+    textEl.textContent+=ch;
+    if(ch.trim()&&i%2===0) blip(150+Math.random()*60,.03,.025);
+  }, 32);
+}
+function finishTyping(){
+  clearInterval(typeTimer); textEl.textContent=fullText; typing=false; showNextHint();
+}
+function showNextHint(){
+  const node=STORY[state.node];
+  const lastPage = state.page >= (node.text?node.text.length-1:0);
+  if(lastPage && node.choices){ renderChoices(node.choices); }
+  else if(lastPage && (node.next||node.end)){ hintEl.classList.remove("hidden"); }
+  else { hintEl.classList.remove("hidden"); }
+}
+function renderChoices(list){
+  choicesEl.innerHTML="";
+  list.forEach((c,idx)=>{
+    const b=document.createElement("button");
+    b.className="choice"; b.textContent=c.t;
+    b.style.animation=`fadein .5s ${idx*.12}s both`;
+    b.onclick=()=>{ blip(220,.08,.05); goto(c.to); };
+    choicesEl.appendChild(b);
+  });
+}
+
+function renderNode(){
+  const node=STORY[state.node];
+  if(node.end){ showEnding(node.end); return; }
+  choicesEl.innerHTML="";
+  // アート
+  if(node.art){ artEl.textContent=node.art; artEl.style.opacity=".12"; }
+  // SAN（ノード初訪問時のみ適用）
+  const key=state.node;
+  if(node.san && !visited.has(key)){
+    visited.add(key);
+    setSan(state.san+node.san);
+    if(node.san<0){ sting(); box.classList.remove("mute-flash"); void box.offsetWidth; box.classList.add("mute-flash"); }
+  }
+  // スピーカー
+  const sp = node.speaker || (state.page>0 && node.speakerLine) || "";
+  speakerEl.textContent = sp;
+  // テキスト
+  const page = node.text[state.page] ?? node.text[node.text.length-1];
+  typeText(page);
+  save();
+}
+
+function advance(){
+  const node=STORY[state.node];
+  if(typing){ finishTyping(); return; }
+  // まだページが残っている
+  if(node.text && state.page < node.text.length-1){
+    state.page++; renderNode(); return;
+  }
+  // 末尾：選択肢があるなら何もしない（クリック待ち）
+  if(node.choices) return;
+  // 自動遷移
+  if(node.next){ goto(node.next); return; }
+  if(node.end){ showEnding(node.end); }
+}
+
+function goto(id){
+  state.node=id; state.page=0;
+  hintEl.classList.add("hidden");
+  renderNode();
+}
+
+function showEnding(end){
+  seenEndings.add(end.title);
+  store.set(SEEN_KEY, JSON.stringify([...seenEndings]));
+  store.del(SAVE_KEY);
+  $("#end-label").textContent=end.label;
+  $("#end-title").textContent=end.title;
+  $("#end-flavor").textContent=end.flavor;
+  box.classList.add("hidden"); hud.classList.add("hidden");
+  endScr.classList.remove("hidden"); endScr.classList.remove("fade-in"); void endScr.offsetWidth; endScr.classList.add("fade-in");
+  renderGallery($("#collected2"));
+  if(window.__hum&&actx) window.__hum.gain.linearRampToValueAtTime(0, actx.currentTime+2);
+}
+
+/* --- 進行操作 --- */
+box.addEventListener("click",e=>{ if(e.target.closest(".choice"))return; advance(); });
+document.addEventListener("keydown",e=>{
+  if(!box.classList.contains("hidden") && (e.key===" "||e.key==="Enter")){ e.preventDefault(); advance(); }
+});
+
+function beginGame(fresh){
+  bootAudio();
+  if(fresh){ state={node:"start",page:0,san:100}; visited=new Set(); }
+  titleScr.classList.add("hidden"); endScr.classList.add("hidden");
+  box.classList.remove("hidden"); hud.classList.remove("hidden");
+  setSan(state.san);
+  renderNode();
+}
+
+/* --- ボタン --- */
+$("#btn-start").onclick=()=>beginGame(true);
+$("#btn-continue").onclick=()=>{ const s=load(); if(s){state=s; visited=new Set();} beginGame(false); };
+$("#btn-again").onclick=()=>{ beginGame(true); };
+$("#btn-restart").onclick=()=>{ if(confirm("最初からやり直しますか?")){ store.del(SAVE_KEY); beginGame(true);} };
+
+/* --- 起動時 --- */
+(function init(){
+  if(load()) $("#btn-continue").classList.remove("hidden");
+  renderGallery($("#collected"));
+})();
+</script>
+</body>
+</html>
